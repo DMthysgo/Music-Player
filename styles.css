@@ -1,0 +1,502 @@
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --fg: #1a1a1a;
+  --muted: #666;
+  --accent: #1e88e5;
+  --card: #f6f8fa;
+  --border: #d0d7de;
+  --track: #d8dee4;
+  --handle: #1e88e5;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0e1116;
+    --fg: #e6edf3;
+    --muted: #9da7b1;
+    --accent: #66a7ff;
+    --card: #12161d;
+    --border: #2f3742;
+    --track: #2c3440;
+    --handle: #66a7ff;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font: 14px/1.5 system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
+    sans-serif;
+}
+
+.app {
+  display: grid;
+  grid-template-columns: 1fr 320px;
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    "header sidebar"
+    "main sidebar"
+    "controls sidebar";
+  height: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+header {
+  grid-area: header;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--card);
+}
+.header-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+}
+.clock,
+.eta {
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: transparent;
+}
+
+.btn,
+.input,
+.icon-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--fg);
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+}
+.icon-btn:hover,
+.btn:hover {
+  border-color: var(--accent);
+}
+.icon-btn.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: white;
+}
+
+.main {
+  grid-area: main;
+  padding: 16px;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 12px;
+}
+
+.now-playing {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 180px;
+  position: relative;
+}
+.np-title {
+  font-weight: 600;
+  font-size: 16px;
+}
+.np-meta {
+  color: var(--muted);
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.np-stats {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.timeline {
+  display: grid;
+  grid-template-columns: 60px 1fr 60px;
+  align-items: center;
+  gap: 8px;
+}
+.time {
+  font-feature-settings: "tnum" 1;
+  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  color: var(--muted);
+  text-align: center;
+}
+input[type="range"] {
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: var(--track);
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--handle);
+  cursor: pointer;
+  border: none;
+  margin-top: -5px;
+}
+input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--handle);
+  border: none;
+  cursor: pointer;
+}
+
+.spectro-wrap {
+  position: relative;
+  width: 100%;
+  height: 280px;
+}
+canvas.spectrogram {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--bg);
+  display: block;
+}
+.cover-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 160px;
+  height: 160px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  border: 2px solid var(--border);
+  background: var(--bg);
+  display: grid;
+  place-items: center;
+}
+.cover-circle img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+  border-radius: 50%;
+}
+
+.controls {
+  grid-area: controls;
+  border-top: 1px solid var(--border);
+  background: var(--card);
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+  align-items: center;
+}
+.transport {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.volume-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.volume-indicator {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--fg);
+  cursor: pointer;
+  user-select: none;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: transparent;
+}
+.volume-slider {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(100% + 6px);
+  width: 160px;
+  padding: 8px;
+  border-radius: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  display: none;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+}
+.volume-slider.visible {
+  display: block;
+}
+
+.speed-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar {
+  grid-area: sidebar;
+  border-left: 1px solid var(--border);
+  padding: 12px;
+  overflow: auto;
+  background: var(--card);
+}
+.album {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.album-header {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: var(--bg);
+  cursor: pointer;
+}
+.album-cover {
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: var(--bg);
+}
+.album-title {
+  font-weight: 600;
+}
+.album-meta {
+  color: var(--muted);
+  font-size: 12px;
+}
+.album.active .album-header {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.tracklist {
+  border-top: 1px solid var(--border);
+  padding: 8px;
+}
+.track {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 6px;
+}
+.track:hover {
+  background: var(--bg);
+}
+.track.active {
+  background: rgba(30, 136, 229, 0.15);
+}
+.track.ignored {
+  opacity: 0.35;
+  pointer-events: none;
+}
+.track-meta {
+  display: flex;
+  gap: 8px;
+  align-items: baseline;
+}
+.track-time {
+  color: var(--muted);
+  font-size: 12px;
+}
+.track .play-btn,
+.track .edit-btn {
+  cursor: pointer;
+}
+.track.dragging,
+.album.dragging {
+  opacity: 0.6;
+}
+
+.hint.hidden {
+  display: none;
+}
+
+/* Modal */
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  display: grid;
+  place-items: center;
+  z-index: 999;
+}
+.modal.hidden {
+  display: none;
+}
+.modal-content {
+  width: min(640px, 92vw);
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.modal-title {
+  font-weight: 600;
+}
+.modal-body ul {
+  margin: 8px 0 0 18px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 140px 1fr;
+  gap: 8px 12px;
+  align-items: center;
+}
+.filter-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* Jogo */
+.game {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px;
+  background: var(--card);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.game-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.game-title {
+  font-weight: 600;
+}
+.game-actions {
+  display: flex;
+  gap: 8px;
+}
+.game-stats {
+  display: flex;
+  gap: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.game-canvas {
+  width: 100%;
+  height: 170px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--bg);
+  position: relative;
+}
+.game-hint {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+/* Texto flutuante do Taiko */
+.float-text {
+  position: absolute;
+  pointer-events: none;
+  font-weight: 700;
+  font-size: 14px;
+  animation: floatUp 800ms ease-out forwards;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+@keyframes floatUp {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-24px);
+    opacity: 0;
+  }
+}
+
+/* Context menu */
+.context-menu {
+  position: fixed;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  overflow: hidden;
+  z-index: 1000;
+}
+.context-menu.hidden {
+  display: none;
+}
+.context-item {
+  display: block;
+  width: 100%;
+  padding: 8px 12px;
+  text-align: left;
+  background: transparent;
+  border: none;
+  color: var(--fg);
+  cursor: pointer;
+}
+.context-item:hover {
+  background: var(--bg);
+}
+
+/* Loop estados visuais (opcional) */
+.loop-track {
+  outline: 2px solid var(--accent);
+}
+.loop-album {
+  outline: 2px solid #3b82f6;
+}
+.loop-playlist {
+  outline: 2px solid #22c55e;
+}
+
+/* Modo compacto: esconde espectrograma e painel do jogo */
+.compact #spectroWrap,
+.compact #gamePanel {
+  display: none;
+}
